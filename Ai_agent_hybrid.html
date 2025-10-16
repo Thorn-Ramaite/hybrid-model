@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hybrid AI Assistant | Gardening Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary: #3a7d44;
+            --secondary: #6bbd79;
+            --accent: #ff914d;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --text: #495057;
+            --white: #ffffff;
+            --chat-bg: #f0f7f1;
+            --chat-border: #c8e6c9;
+            --user-msg: #e8f5e9;
+            --ai-msg: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.7;
+            color: var(--text);
+            background-color: var(--light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .ai-assistant-container {
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            max-height: 900px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        /* Header */
+        .assistant-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 1.5rem;
+            background-color: rgba(255,255,255,0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .logo-text h1 {
+            color: var(--white);
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+        
+        .logo-text p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background-color: rgba(255,255,255,0.2);
+            color: var(--white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .action-btn:hover {
+            background-color: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        .exit-btn {
+            background-color: rgba(255, 87, 87, 0.8);
+        }
+        
+        .exit-btn:hover {
+            background-color: rgba(255, 87, 87, 1);
+        }
+        
+        /* Main Content */
+        .assistant-main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            min-height: 0; /* Important for flexbox scrolling */
+        }
+        
+        /* Sidebar */
+        .assistant-sidebar {
+            width: 300px;
+            background-color: var(--white);
+            border-right: 1px solid var(--chat-border);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            color: var(--primary);
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .quick-action {
+            background-color: var(--light);
+            border: 1px solid var(--chat-border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+        
+        .quick-action:hover {
+            background-color: var(--secondary);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+        
+        .quick-action i {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--white);
+            min-width: 0; /* Important for flexbox text truncation */
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 0; /* Important for flexbox scrolling */
+        }
+        
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--user-msg);
+            border-bottom-right-radius: 5px;
+        }
+        
+        .ai-message {
+            align-self: flex-start;
+            background-color: var(--ai-msg);
+            border: 1px solid var(--chat-border);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+        
+        .message-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--white);
+            flex-shrink: 0;
+        }
+        
+        .user-avatar {
+            background-color: var(--accent);
+        }
+        
+        .ai-avatar {
+            background-color: var(--primary);
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            color: #999;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+        
+        .message-content {
+            font-size: 0.9rem;
+        }
+        
+        .message-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .message-action {
+            background: none;
+            border: none;
+            color: #777;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s;
+        }
+        
+        .message-action:hover {
+            color: var(--primary);
+        }
+        
+        .thinking-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background-color: var(--ai-msg);
+            border: 1px solid var(--chat-border);
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+        
+        .thinking-dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .thinking-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        .thinking-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .thinking-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        
+        /* Chat Input */
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid var(--chat-border);
+            background-color: var(--white);
+            flex-shrink: 0;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .chat-input {
+            flex: 1;
+            border: 1px solid var(--chat-border);
+            border-radius: 24px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            resize: none;
+            max-height: 120px;
+            min-height: 50px;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .send-button {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .send-button:hover {
+            background-color: var(--secondary);
+            transform: scale(1.05);
+        }
+        
+        .send-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .input-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .input-action {
+            background: none;
+            border: none;
+            color: #777;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s;
+        }
+        
+        .input-action:hover {
+            color: var(--primary);
+        }
+        
+        /* Welcome Screen */
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .welcome-icon {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .welcome-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1rem;
+            max-width: 600px;
+            margin-bottom: 25px;
+            color: var(--text);
+        }
+        
+        .welcome-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            max-width: 800px;
+            margin-top: 25px;
+        }
+        
+        .feature-card {
+            background-color: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+        
+        .feature-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        /* Gardening specific styling */
+        .garden-tip {
+            background-color: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+        
+        .plant-info {
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        
+        .seasonal-advice {
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4caf50;
+        }
+        
+        .status-indicator.offline {
+            background-color: #f44336;
+        }
+        
+        .status-indicator.connecting {
+            background-color: #ff9800;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .error-details {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+        }
+        
+        .debug-info {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .usage-info {
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Exit Confirmation Modal */
+        .exit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .exit-modal-content {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow);
+        }
+        
+        .exit-modal h2 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .exit-modal p {
+            margin-bottom: 25px;
+            color: var(--text);
+        }
+        
+        .exit-modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .modal-btn.cancel {
+            background-color: var(--light);
+            color: var(--text);
+        }
+        
+        .modal-btn.cancel:hover {
+            background-color: #e9ecef;
+        }
+        
+        .modal-btn.exit {
+            background-color: #ff5757;
+            color: white;
+        }
+        
+        .modal-btn.exit:hover {
+            background-color: #e04545;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .ai-assistant-container {
+                max-height: 850px;
+            }
+            
+            .assistant-sidebar {
+                width: 280px;
+                padding: 15px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .welcome-features {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .ai-assistant-container {
+                max-height: none;
+                height: 100%;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            
+            .assistant-sidebar {
+                display: none;
+            }
+            
+            .message {
+                max-width: 90%;
+                padding: 10px 14px;
+            }
+            
+            .welcome-features {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                padding: 0;
+            }
+            
+            .assistant-header {
+                padding: 12px 15px;
+            }
+            
+            .logo-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+            
+            .logo-text h1 {
+                font-size: 1.3rem;
+            }
+            
+            .logo-text p {
+                font-size: 0.8rem;
+            }
+            
+            .welcome-screen {
+                padding: 20px;
+            }
+            
+            .welcome-icon {
+                font-size: 3rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.5rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 0.95rem;
+            }
+            
+            .feature-card {
+                padding: 15px;
+            }
+            
+            .chat-messages {
+                padding: 12px;
+            }
+            
+            .chat-input-container {
+                padding: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .assistant-header {
+                padding: 10px 12px;
+            }
+            
+            .logo {
+                gap: 8px;
+            }
+            
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+            
+            .logo-text h1 {
+                font-size: 1.2rem;
+            }
+            
+            .action-btn {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .message {
+                max-width: 95%;
+                padding: 8px 12px;
+            }
+            
+            .message-header {
+                margin-bottom: 6px;
+            }
+            
+            .message-avatar {
+                width: 24px;
+                height: 24px;
+                font-size: 0.7rem;
+            }
+            
+            .message-sender {
+                font-size: 0.8rem;
+            }
+            
+            .message-time {
+                font-size: 0.65rem;
+            }
+            
+            .message-content {
+                font-size: 0.85rem;
+            }
+            
+            .welcome-screen {
+                padding: 15px;
+            }
+            
+            .welcome-icon {
+                font-size: 2.5rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.3rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .feature-card {
+                padding: 12px;
+            }
+            
+            .feature-icon {
+                font-size: 1.5rem;
+            }
+            
+            .feature-title {
+                font-size: 1rem;
+            }
+            
+            .chat-input {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+            
+            .send-button {
+                width: 42px;
+                height: 42px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .logo-text h1 {
+                font-size: 1.1rem;
+            }
+            
+            .logo-text p {
+                font-size: 0.75rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.2rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* Container adaptability */
+        .ai-assistant-container.embedded {
+            height: 100%;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        
+        .ai-assistant-container.small {
+            max-width: 500px;
+            height: 600px;
+        }
+        
+        .ai-assistant-container.large {
+            max-width: 1200px;
+            height: 800px;
+        }
+        
+        /* Mobile-specific improvements */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .assistant-sidebar.mobile-open {
+                display: flex;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 100;
+                background: var(--white);
+            }
+            
+            .sidebar-close-btn {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                color: var(--primary);
+                cursor: pointer;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ai-assistant-container">
+        <!-- Header -->
+        <header class="assistant-header">
+            <div class="logo">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Hybrid AI Assistant</h1>
+                    <p>Smart Gardening Expert</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn" id="newChatBtn" title="New Chat">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button class="action-btn exit-btn" id="exitBtn" title="Exit Assistant">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="assistant-main">
+            <!-- Sidebar -->
+            <aside class="assistant-sidebar" id="sidebar">
+                <button class="sidebar-close-btn" id="sidebarCloseBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="sidebar-section">
+                    <h3>Quick Actions</h3>
+                    <div class="quick-actions">
+                        <div class="quick-action" data-prompt="How do I start a vegetable garden?">
+                            <i class="fas fa-seedling"></i>
+                            <span>Start a Garden</span>
+                        </div>
+                        <div class="quick-action" data-prompt="What vegetables grow best in my climate?">
+                            <i class="fas fa-cloud-sun"></i>
+                            <span>Climate Advice</span>
+                        </div>
+                        <div class="quick-action" data-prompt="How do I deal with garden pests naturally?">
+                            <i class="fas fa-bug"></i>
+                            <span>Pest Control</span>
+                        </div>
+                        <div class="quick-action" data-prompt="What's the best way to compost?">
+                            <i class="fas fa-recycle"></i>
+                            <span>Composting</span>
+                        </div>
+                        <div class="quick-action" data-prompt="How much water do my plants need?">
+                            <i class="fas fa-tint"></i>
+                            <span>Watering Guide</span>
+                        </div>
+                        <div class="quick-action" data-prompt="What's wrong with my plant?">
+                            <i class="fas fa-heartbeat"></i>
+                            <span>Plant Health</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>System Status</h3>
+                    <div class="api-status">
+                        <div class="status-indicator connecting" id="apiStatus"></div>
+                        <span id="apiStatusText">Connecting to API...</span>
+                    </div>
+                    <div class="mode-toggle">
+                        <span style="font-size: 0.9rem;">AI Mode:</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="apiModeToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span style="font-size: 0.9rem;" id="modeText">Cloud AI</span>
+                    </div>
+                    <div class="usage-info" id="usageInfo">
+                        <strong>Hybrid AI Assistant</strong><br>
+                        <span>Using Cloud AI for enhanced responses</span>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Gardening Focus</h3>
+                    <p style="font-size: 0.9rem; color: #666;">
+                        This assistant is specialized in gardening and agriculture. It provides expert advice on:
+                    </p>
+                    <ul style="font-size: 0.8rem; margin-top: 10px; padding-left: 20px; color: #666;">
+                        <li>Plant care & cultivation</li>
+                        <li>Soil health & composting</li>
+                        <li>Pest & disease management</li>
+                        <li>Seasonal gardening</li>
+                        <li>Organic farming</li>
+                    </ul>
+                </div>
+            </aside>
+            
+            <!-- Chat Area -->
+            <section class="chat-area">
+                <!-- Welcome Screen (shown when no messages) -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h1 class="welcome-title">Hybrid AI Gardening Assistant</h1>
+                    <p class="welcome-subtitle">Ask me anything about gardening, plant care, composting, pest control, seasonal planting, and sustainable agriculture practices.</p>
+                    
+                    <div class="welcome-features">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h3 class="feature-title">Plant Care</h3>
+                            <p>Get detailed advice on watering, fertilizing, and maintaining healthy plants.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-bug"></i>
+                            </div>
+                            <h3 class="feature-title">Pest Solutions</h3>
+                            <p>Identify and treat common garden pests with organic methods.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <h3 class="feature-title">Seasonal Planning</h3>
+                            <p>Know what to plant and when for optimal garden success.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Messages -->
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Messages will be added here dynamically -->
+                </div>
+                
+                <!-- Chat Input -->
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <textarea class="chat-input" id="chatInput" placeholder="Ask about gardening, plant care, composting, or any agricultural topic..." rows="1"></textarea>
+                        <button class="send-button" id="sendButton" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="input-actions">
+                        <button class="input-action" id="clearChatBtn">
+                            <i class="fas fa-trash"></i> Clear Chat
+                        </button>
+                        <button class="input-action" id="toggleSidebarBtn">
+                            <i class="fas fa-th"></i> Menu
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_KEY = "AIzaSyByZxf1wXCJzzudzFslRONwwzM-Iqwzuhc";
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + API_KEY;
+
+        // DOM Elements
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const apiStatus = document.getElementById('apiStatus');
+        const apiStatusText = document.getElementById('apiStatusText');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const quickActions = document.querySelectorAll('.quick-action');
+        const apiModeToggle = document.getElementById('apiModeToggle');
+        const modeText = document.getElementById('modeText');
+        const usageInfo = document.getElementById('usageInfo');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+        const exitBtn = document.getElementById('exitBtn');
+        
+        // Chat state
+        let currentChat = [];
+        let isThinking = false;
+        let apiAvailable = true; // Assume API works from start
+        let useAPI = true;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            adjustTextareaHeight();
+            testAPI(); // Test the API connection
+            
+            // Make container adaptable to different environments
+            makeContainerAdaptable();
+            
+            // Ensure proper initial display
+            setTimeout(ensureProperDisplay, 100);
+        });
+
+        // Ensure the UI displays properly on all devices
+        function ensureProperDisplay() {
+            // Force a reflow to fix any rendering issues
+            document.body.style.display = 'none';
+            document.body.offsetHeight; // Trigger reflow
+            document.body.style.display = 'flex';
+            
+            // Ensure welcome screen is visible initially
+            welcomeScreen.style.display = 'flex';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Make the container adaptable to different environments
+        function makeContainerAdaptable() {
+            const container = document.querySelector('.ai-assistant-container');
+            
+            // Check if we're in an iframe
+            if (window.self !== window.top) {
+                container.classList.add('embedded');
+            }
+            
+            // Check viewport size and adjust accordingly
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            
+            if (width < 500 || height < 600) {
+                container.classList.add('small');
+            } else if (width > 1000 && height > 700) {
+                container.classList.add('large');
+            }
+            
+            // Listen for window resize
+            window.addEventListener('resize', function() {
+                const newWidth = window.innerWidth;
+                const newHeight = window.innerHeight;
+                
+                container.classList.remove('small', 'large');
+                
+                if (newWidth < 500 || newHeight < 600) {
+                    container.classList.add('small');
+                } else if (newWidth > 1000 && newHeight > 700) {
+                    container.classList.add('large');
+                }
+            });
+        }
+
+        // Test API connection
+        async function testAPI() {
+            updateAPIStatus('connecting', 'Testing API connection...');
+            
+            try {
+                const promptText = "Hello, are you working?";
+                const payload = {
+                    contents: [{ 
+                        role: "user", 
+                        parts: [{ text: promptText }] 
+                    }],
+                };
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0) {
+                        apiAvailable = true;
+                        updateAPIStatus('online', 'Cloud AI Connected');
+                        console.log('API Test Successful - Gemini AI is working!');
+                    } else {
+                        throw new Error("Unexpected API response structure");
+                    }
+                } else {
+                    throw new Error(`API returned status: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('API test failed:', error);
+                apiAvailable = false;
+                updateAPIStatus('offline', 'Cloud AI Unavailable');
+                usageInfo.innerHTML = `<strong>Local Mode</strong><br><span>Using local knowledge base</span>`;
+            }
+        }
+
+        // Update API status display
+        function updateAPIStatus(status, text) {
+            apiStatus.className = 'status-indicator';
+            apiStatus.classList.add(status);
+            apiStatusText.textContent = text;
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Send message on button click
+            sendButton.addEventListener('click', sendMessage);
+            
+            // Send message on Enter key (but allow Shift+Enter for new line)
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Enable/disable send button based on input
+            chatInput.addEventListener('input', function() {
+                sendButton.disabled = this.value.trim() === '';
+                adjustTextareaHeight();
+            });
+            
+            // Quick action buttons
+            quickActions.forEach(button => {
+                button.addEventListener('click', function() {
+                    const prompt = this.getAttribute('data-prompt');
+                    if (prompt) {
+                        chatInput.value = prompt;
+                        sendMessage();
+                    }
+                });
+            });
+            
+            // New chat button
+            newChatBtn.addEventListener('click', startNewChat);
+            
+            // Clear chat button
+            clearChatBtn.addEventListener('click', startNewChat);
+            
+            // API mode toggle
+            apiModeToggle.addEventListener('change', function() {
+                useAPI = this.checked;
+                modeText.textContent = useAPI ? 'Cloud AI' : 'Local AI';
+                
+                if (useAPI && apiAvailable) {
+                    usageInfo.innerHTML = `<strong>Hybrid AI Assistant</strong><br><span>Using Cloud AI for enhanced responses</span>`;
+                } else {
+                    usageInfo.innerHTML = `<strong>Local Mode</strong><br><span>Using local knowledge base</span>`;
+                }
+            });
+            
+            // Mobile menu button
+            mobileMenuBtn.addEventListener('click', function() {
+                sidebar.classList.add('mobile-open');
+            });
+            
+            // Sidebar close button
+            sidebarCloseBtn.addEventListener('click', function() {
+                sidebar.classList.remove('mobile-open');
+            });
+            
+            // Toggle sidebar button
+            toggleSidebarBtn.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.add('mobile-open');
+                } else {
+                    // For desktop, we might want different behavior
+                    sidebar.classList.toggle('mobile-open');
+                }
+            });
+            
+            // Exit button - direct navigation to index.html
+            exitBtn.addEventListener('click', function() {
+                window.location.href = 'JGA HYBRID WEB.html';
+            });
+        }
+
+        // Adjust textarea height based on content
+        function adjustTextareaHeight() {
+            chatInput.style.height = 'auto';
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+        }
+
+        // Send message to AI
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message || isThinking) return;
+            
+            // Add user message to chat
+            addMessageToChat('user', message);
+            chatInput.value = '';
+            sendButton.disabled = true;
+            adjustTextareaHeight();
+            
+            // Hide welcome screen if it's the first message
+            if (welcomeScreen.style.display !== 'none') {
+                welcomeScreen.style.display = 'none';
+            }
+            
+            // Show thinking indicator
+            showThinkingIndicator();
+            
+            try {
+                let response;
+                
+                // Use API if available and enabled
+                if (useAPI && apiAvailable) {
+                    response = await getAPIResponse(message);
+                } else {
+                    // Fallback to local response
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    response = getLocalResponse(message);
+                }
+                
+                // Remove thinking indicator
+                removeThinkingIndicator();
+                
+                // Add AI response to chat
+                addMessageToChat('ai', response);
+                
+            } catch (error) {
+                console.error('Error getting response:', error);
+                removeThinkingIndicator();
+                
+                // Fallback to local response
+                const fallbackResponse = getLocalResponse(message);
+                addMessageToChat('ai', fallbackResponse);
+                
+                if (useAPI) {
+                    updateAPIStatus('offline', 'API Error - Using Local');
+                    apiAvailable = false;
+                }
+            }
+        }
+
+        // Get response from API
+        async function getAPIResponse(message) {
+            const promptText = `You are a helpful gardening expert assistant. Provide detailed, practical advice about gardening, plant care, composting, pest control, seasonal planting, and sustainable agriculture. 
+                            
+Format your responses with clear headings, bullet points, and practical tips. Be specific and actionable. If you don't know something, admit it rather than making up information.
+
+User's question: "${message}"`;
+
+            const payload = {
+                contents: [{ 
+                    role: "user", 
+                    parts: [{ text: promptText }] 
+                }],
+            };
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`API request failed with status ${response.status}`);
+            }
+
+            const result = await response.json();
+            
+            if (result.candidates && result.candidates.length > 0 &&
+                result.candidates[0].content && result.candidates[0].content.parts &&
+                result.candidates[0].content.parts.length > 0) {
+                return result.candidates[0].content.parts[0].text;
+            } else {
+                throw new Error("Received an unexpected or empty response from the API.");
+            }
+        }
+
+        // Local fallback responses
+        function getLocalResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Comprehensive local knowledge base
+            const responses = {
+                'start garden': `**Starting Your Vegetable Garden** 🌱
+
+**Step 1: Choose the Right Location**
+• Find a spot with 6-8 hours of direct sunlight daily
+• Ensure good drainage and access to water
+• Consider proximity to your house for convenience
+
+**Step 2: Prepare the Soil**
+• Test your soil pH (most vegetables prefer 6.0-7.0)
+• Add compost or well-rotted manure
+• Remove weeds and large stones
+
+**Step 3: Select Your Vegetables**
+• Beginners: Start with tomatoes, lettuce, radishes, and green beans
+• Consider your climate and growing season
+• Start with transplants or easy-to-grow seeds
+
+**Step 4: Planting**
+• Follow spacing guidelines on seed packets
+• Plant at the right depth
+• Water thoroughly after planting
+
+**Step 5: Maintenance**
+• Water consistently (1-2 inches per week)
+• Mulch to retain moisture and suppress weeds
+• Monitor for pests and diseases
+
+Would you like more specific advice about any of these steps?`,
+
+                'climate': `**Choosing Vegetables for Your Climate** 🌤️
+
+Since I don't know your specific location, here's general advice:
+
+**Cool Climates (USDA Zones 3-5):**
+• Leafy greens: Kale, spinach, lettuce
+• Root vegetables: Carrots, potatoes, beets
+• Cold-hardy crops: Broccoli, cabbage, peas
+
+**Temperate Climates (USDA Zones 6-8):**
+• Tomatoes, peppers, cucumbers
+• Beans, corn, squash
+• Most herbs and salad greens
+
+**Warm Climates (USDA Zones 9-11):**
+• Sweet potatoes, okra, southern peas
+• Hot peppers, eggplant
+• Tropical fruits if appropriate
+
+**General Tips:**
+• Know your first and last frost dates
+• Choose varieties bred for your region
+• Use season extenders like row covers
+• Consider microclimates in your garden
+
+To get location-specific advice, please share your USDA hardiness zone or general region.`,
+
+                'pest': `**Natural Pest Control Methods** 🐞
+
+**Prevention is Key:**
+• Keep plants healthy with proper watering and nutrition
+• Rotate crops annually to disrupt pest cycles
+• Use companion planting (marigolds, basil, nasturtiums)
+
+**Common Pests & Solutions:**
+
+**Aphids:**
+• Spray with diluted soapy water
+• Introduce ladybugs or lacewings
+• Plant nasturtiums as a trap crop
+
+**Slugs & Snails:**
+• Use beer traps or copper barriers
+• Handpick in evening hours
+• Encourage ground beetles and birds
+
+**Caterpillars:**
+• Handpick when possible
+• Use Bt (Bacillus thuringiensis) spray
+• Encourage parasitic wasps
+
+**Tomato Hornworms:**
+• Handpick (they're large and easy to spot)
+• Use floating row covers
+• Encourage braconid wasps
+
+**General Organic Sprays:**
+• Neem oil for various insects
+• Diatomaceous earth for crawling insects
+• Garlic or chili pepper sprays
+
+Would you like specific advice for a particular pest?`,
+
+                'compost': `**Composting Guide** ♻️
+
+**What to Compost (Greens):**
+• Vegetable scraps
+• Fruit peels
+• Coffee grounds
+• Grass clippings
+• Plant trimmings
+
+**What to Compost (Browns):**
+• Dry leaves
+• Straw or hay
+• Shredded paper
+• Sawdust
+• Cardboard
+
+**What NOT to Compost:**
+• Meat, fish, or dairy products
+• Oily foods
+• Diseased plants
+• Pet wastes
+• Weeds with seeds
+
+**Composting Methods:**
+
+**Basic Pile:**
+• Layer greens and browns
+• Keep moist like a wrung-out sponge
+• Turn every few weeks
+
+**Tumbler:**
+• Faster decomposition
+• Easier to turn
+• Contained system
+
+**Vermicomposting (Worms):**
+• Great for small spaces
+• Produces excellent compost
+• Can be done indoors
+
+**Troubleshooting:**
+• Smelly compost? Add more browns
+• Not heating up? Add more greens
+• Too wet? Add more browns
+• Too dry? Add water or greens
+
+Would you like more details about any specific composting method?`,
+
+                'water': `**Watering Guide for Plants** 💧
+
+**General Guidelines:**
+• Most vegetables need 1-2 inches of water per week
+• Water deeply and less frequently
+• Morning watering is best to reduce evaporation and disease
+
+**Plant-Specific Needs:**
+
+**High Water Needs:**
+• Leafy greens (lettuce, spinach)
+• Celery, radishes
+• Newly planted seedlings
+
+**Moderate Water Needs:**
+• Tomatoes, peppers
+• Beans, cucumbers
+• Squash, melons
+
+**Low Water Needs:**
+• Established herbs (rosemary, thyme)
+• Root vegetables (carrots, potatoes)
+• Drought-tolerant plants
+
+**Watering Methods:**
+
+**Hand Watering:**
+• Good for small gardens
+• Allows close observation
+• Time-consuming for large areas
+
+**Drip Irrigation:**
+• Most efficient method
+• Delivers water to roots
+• Reduces water waste and disease
+
+**Soaker Hoses:**
+• Good for rows of plants
+• Easy to install
+• Efficient water delivery
+
+**Sprinklers:**
+• Good for large areas
+• Can promote disease if used in evening
+• Higher water loss to evaporation
+
+**Signs of Over/Under Watering:**
+• Yellow leaves: Could be too much water
+• Wilting: Could be too little or too much water
+• Check soil moisture 2-3 inches down
+
+Would you like specific watering advice for particular plants?`,
+
+                'plant health': `**Diagnosing Plant Problems** 🔍
+
+**Common Issues & Solutions:**
+
+**Yellow Leaves:**
+• Overwatering: Check soil moisture
+• Nutrient deficiency: Consider fertilizer
+• Poor drainage: Improve soil structure
+
+**Wilting Plants:**
+• Underwatering: Check soil moisture
+• Root rot: Check for soggy soil
+• Heat stress: Provide shade during hottest hours
+
+**Holes in Leaves:**
+• Caterpillars: Look for frass (droppings)
+• Slugs/snails: Check for slime trails
+• Beetles: Look for the insects themselves
+
+**Stunted Growth:**
+• Poor soil: Test and amend soil
+• Root bound: Check container size
+• Competition: Remove weeds
+
+**No Flowers/Fruit:**
+• Too much nitrogen: Reduce fertilizer
+• Lack of pollination: Attract pollinators
+• Temperature stress: Protect from extremes
+
+**Step-by-Step Diagnosis:**
+1. Check soil moisture
+2. Examine leaves (top and bottom)
+3. Look for insects or eggs
+4. Consider recent weather
+5. Review fertilization schedule
+
+Can you describe the specific symptoms you're seeing? Include details about leaf color, texture, and any visible insects.`
+            };
+
+            // Find the best matching response
+            for (const [key, response] of Object.entries(responses)) {
+                if (lowerMessage.includes(key)) {
+                    return response;
+                }
+            }
+
+            // Default response if no match found
+            return `I'm a gardening assistant specialized in plant care, gardening techniques, composting, pest control, and sustainable agriculture. 
+
+While I'd love to give you a specific answer to "${message}", my local knowledge base is limited. For detailed, personalized gardening advice, please enable Cloud AI mode or try asking about:
+
+• Starting a vegetable garden
+• Dealing with common garden pests
+• Composting methods
+• Watering guidelines
+• Plant health issues
+• Seasonal planting advice
+
+Would you like information on any of these topics?`;
+        }
+
+        // Add message to chat
+        function addMessageToChat(sender, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <div class="message-avatar ${sender}-avatar">
+                        <i class="fas ${sender === 'user' ? 'fa-user' : 'fa-robot'}"></i>
+                    </div>
+                    <span class="message-sender">${sender === 'user' ? 'You' : 'Gardening AI'}</span>
+                    <span class="message-time">${timestamp}</span>
+                </div>
+                <div class="message-content">${formatMessage(content)}</div>
+                <div class="message-actions">
+                    <button class="message-action copy-btn" title="Copy message">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Add copy functionality
+            const copyBtn = messageDiv.querySelector('.copy-btn');
+            copyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(content).then(() => {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                    }, 2000);
+                });
+            });
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Add to chat history
+            currentChat.push({sender, content, timestamp});
+        }
+
+        // Format message with basic markdown
+        function formatMessage(text) {
+            // Convert markdown-style formatting to HTML
+            return marked.parse(text);
+        }
+
+        // Show thinking indicator
+        function showThinkingIndicator() {
+            isThinking = true;
+            
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'thinking-indicator';
+            thinkingDiv.id = 'thinkingIndicator';
+            
+            thinkingDiv.innerHTML = `
+                <div class="message-avatar ai-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="thinking-dots">
+                    <div class="thinking-dot"></div>
+                    <div class="thinking-dot"></div>
+                    <div class="thinking-dot"></div>
+                </div>
+                <span>Thinking...</span>
+            `;
+            
+            chatMessages.appendChild(thinkingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Remove thinking indicator
+        function removeThinkingIndicator() {
+            isThinking = false;
+            const thinkingIndicator = document.getElementById('thinkingIndicator');
+            if (thinkingIndicator) {
+                thinkingIndicator.remove();
+            }
+        }
+
+        // Start new chat
+        function startNewChat() {
+            chatMessages.innerHTML = '';
+            currentChat = [];
+            welcomeScreen.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
